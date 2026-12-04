@@ -38,18 +38,21 @@ jobs:
 
   deploy-database:
     needs: build-and-test
-    if: github.ref == 'refs/heads/main' && secrets.DATABASE_URL != ''
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
+        if: ${{ secrets.DATABASE_URL != '' }}
         uses: actions/checkout@v4
       
       - name: Setup Node.js
+        if: ${{ secrets.DATABASE_URL != '' }}
         uses: actions/setup-node@v4
         with:
           node-version: '20'
       
       - name: Run Prisma Migrations
+        if: ${{ secrets.DATABASE_URL != '' }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
@@ -59,13 +62,15 @@ jobs:
 
   deploy-railway:
     needs: deploy-database
-    if: github.ref == 'refs/heads/main' && secrets.RAILWAY_TOKEN != ''
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
+        if: ${{ secrets.RAILWAY_TOKEN != '' }}
         uses: actions/checkout@v4
       
       - name: Deploy to Railway
+        if: ${{ secrets.RAILWAY_TOKEN != '' }}
         uses: bervProject/railway-deploy@main
         with:
           railway_token: ${{ secrets.RAILWAY_TOKEN }}
