@@ -41,21 +41,14 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Code
-        if: ${{ secrets.DATABASE_URL != '' }}
-        uses: actions/checkout@v4
-      
-      - name: Setup Node.js
-        if: ${{ secrets.DATABASE_URL != '' }}
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      
       - name: Run Prisma Migrations
-        if: ${{ secrets.DATABASE_URL != '' }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "DATABASE_URL secret not configured yet; skipping migrations."
+            exit 0
+          fi
           npm i -g prisma
           cd packages/database
           prisma migrate deploy
@@ -65,12 +58,23 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
+      - name: Check Railway Token
+        id: check_railway
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          if [ -n "$RAILWAY_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout Code
-        if: ${{ secrets.RAILWAY_TOKEN != '' }}
+        if: steps.check_railway.outputs.enabled == 'true'
         uses: actions/checkout@v4
       
       - name: Deploy to Railway
-        if: ${{ secrets.RAILWAY_TOKEN != '' }}
+        if: steps.check_railway.outputs.enabled == 'true'
         uses: bervProject/railway-deploy@main
         with:
           railway_token: ${{ secrets.RAILWAY_TOKEN }}
