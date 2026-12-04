@@ -37,9 +37,11 @@ export async function POST(request: Request) {
     
     if (!scrapeResult.success || !scrapeResult.data) {
       let errorPayload: any = scrapeResult.error || 'Unable to extract competitor.';
-      try {
-        errorPayload = JSON.parse(scrapeResult.error);
-      } catch (e) {
+      if (scrapeResult.error) {
+        try {
+          errorPayload = JSON.parse(scrapeResult.error);
+        } catch (e) {
+        }
       }
       return NextResponse.json({ success: false, error: errorPayload }, { status: 400 });
     }

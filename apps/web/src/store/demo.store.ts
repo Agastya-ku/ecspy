@@ -12,6 +12,8 @@ export interface DemoProduct {
   lowest_price: number;
   highest_price: number;
   image?: string;
+  size?: string;
+  variant_size?: string;
 }
 
 export interface DemoAlert {

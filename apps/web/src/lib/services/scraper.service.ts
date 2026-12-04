@@ -1,10 +1,30 @@
 import { chromium } from 'playwright';
 
+export interface ScrapedProductData {
+  productName: string;
+  brand: string;
+  seller: string;
+  currentPrice: number;
+  originalPrice?: number;
+  currency: string;
+  imageUrl: string;
+  stockStatus: string;
+  success?: boolean;
+  error?: string;
+  sku?: string;
+  rating?: number;
+  reviewCount?: number;
+  description?: string;
+}
+
 export class ScraperService {
   /**
    * Performs real-time in-process Playwright scraping of e-commerce URLs.
    */
-  static async scrapeUrl(url: string, trackedVariant?: string) {
+  static async scrapeUrl(
+    url: string,
+    trackedVariant?: string
+  ): Promise<{ success: boolean; data?: ScrapedProductData; error?: string }> {
     let browser;
     try {
       console.log("[Playwright Scraper] Scraping URL:", url);
