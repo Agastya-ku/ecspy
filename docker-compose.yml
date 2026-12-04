@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: ecspy_postgres
+    environment:
+      POSTGRES_USER: ecspy
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ecspy
+    ports:
+      - '5432:5432'
+    volumes:
+      - ecspy_pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: ecspy_redis
+    ports:
+      - '6379:6379'
+    volumes:
+      - ecspy_redisdata:/data
+    restart: unless-stopped
+
+volumes:
+  ecspy_pgdata:
+  ecspy_redisdata:
